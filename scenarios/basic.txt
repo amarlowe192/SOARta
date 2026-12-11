@@ -1,0 +1,12 @@
+# basic.txt - a small build pipeline shared by two agents.
+# task <name> <priority> <duration> [deps=a,b] [urgent] [file=path]
+agent alpha
+agent beta
+
+task fetch    3 2
+task docs     1 3 file=docs/guide.md
+task parse    2 3 deps=fetch file=src/parser.cpp
+task lint     1 1 deps=fetch
+task compile  3 4 deps=parse file=src/main.cpp
+task test     2 2 deps=compile,lint
+task package  1 1 deps=test,docs

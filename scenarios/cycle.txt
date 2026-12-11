@@ -1,0 +1,9 @@
+# cycle.txt - must be rejected: a needs c, c needs b, b needs a.
+agent alpha
+agent beta
+
+task setup  1 1
+task a      1 2 deps=setup,c
+task b      1 2 deps=a
+task c      1 2 deps=b
+task final  1 1 deps=c
