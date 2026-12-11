@@ -29,7 +29,7 @@ $ cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 -- Detecting CXX compile features - done
 -- Configuring done (1.0s)
 -- Generating done (0.1s)
--- Build files have been written to: C:/Users/amarl/Documents/soarta/build
+-- Build files have been written to: <project folder>/build   (local path shortened for privacy)
 [exit code: 0]
 $ cmake --build build
 [  7%] Building CXX object CMakeFiles/soarta.dir/main.cpp.obj
