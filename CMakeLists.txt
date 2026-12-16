@@ -25,6 +25,7 @@ add_executable(soarta_tests
     tests/test_main.cpp
     tests/test_structures.cpp
     tests/test_end_to_end.cpp
+    tests/test_workflow.cpp
     ${SOARTA_CORE})
 target_include_directories(soarta_tests PRIVATE include tests)
 # Lets the end-to-end tests find scenarios/ no matter where they are run from.
