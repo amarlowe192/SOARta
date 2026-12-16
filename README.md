@@ -40,13 +40,65 @@ g++ -std=c++17 -Wall -Wextra -pedantic -Iinclude -Itests -DSOARTA_SCENARIO_DIR='
 ```
 
 **CLion:** open the project folder (CLion reads `CMakeLists.txt`), pick the
-`soarta` or `soarta_tests` run configuration, and for `soarta` set the program
-argument to `scenarios/basic.txt` with the working directory set to the project
-folder.
+`soarta`, `soarta_tests` or `soarta_gui` run configuration, and for `soarta` set
+the program argument to `scenarios/basic.txt` with the working directory set to
+the project folder.
+
+The first time CMake runs, it downloads raylib 6.2 (a small graphics library)
+for `soarta_gui`. That needs an internet connection once and takes about a
+minute. To build only the program and the tests, add `-DSOARTA_BUILD_GUI=OFF`
+to the first `cmake` command.
 
 Note: on Windows PCs with Smart App Control turned on, freshly built unsigned
 programs may be blocked from running. In that case, build and run under WSL with
 the g++ commands above. `docs/checkpoint-evidence.md` explains this.
+
+## Demo window (`soarta_gui`)
+
+`soarta_gui` shows a run step by step, so you can watch the data structures
+change. Its look follows the author's SOAR project: light pastel backdrop,
+white rounded cards, pill tabs and buttons, indigo accent.
+
+**Run it in CLion:** open the folder, wait for CMake to finish (the first time
+it downloads raylib), pick `soarta_gui` in the run configuration list and click
+Run. No program arguments are needed; the window finds `scenarios/` by itself.
+
+What the window shows:
+
+| Card | What it shows | Data structure |
+|---|---|---|
+| Dependency graph | Tasks in columns by topological order. Colour shows each task's state; a cycle is drawn in red and named | `Graph`, cycle check with `Stack` |
+| Timeline | One row per agent with a bar per task. Faded bars are still to come; the blue line is the current time | `DynamicArray` of events |
+| Ready queue | Tasks whose dependencies are done, front first | `Queue` |
+| Round robin | The ring of agents and the cursor: whose turn is next | `CircularLinkedList` |
+| Task registry | Which bucket each task name hashes to, and the chains | `HashTable` |
+| Agent lines | Each agent's line, front first, and what it is running. Urgent tasks appear at the front | `Deque` per agent |
+| Event log | The events so far; the newest is highlighted, the next one is shown faded | |
+| Summary | Makespan, busy time per agent, Kahn's order and the completion order | |
+
+Controls: the **Basic**, **Urgent** and **Cycle** tabs pick a scenario.
+**Step** and **Back** move one event at a time, **Play** steps on its own, and
+the slider jumps to any moment. Clicking the timeline jumps to that time. Keys:
+Space play or pause, Left and Right step, Home and End, 1 2 3 for the scenarios.
+
+Try this: click **Urgent**, then press **Step** ten times (to t=1). The event log
+shows `ASSIGN hotfix -> alpha FRONT (urgent)` and the Agent lines card shows
+`hotfix` at the front of alpha's line, ahead of `docs` and `report`. Then click
+**Cycle**: the graph draws `a -> b -> c -> a` in red and nothing is scheduled.
+
+The window does not schedule anything itself. `runWorkflow()` in
+`src/Dispatcher.cpp` runs the workflow once and returns a `WorkflowResult`:
+every event, a snapshot of the Queue, Deques and round-robin cursor after every
+event, and the summary. The command-line program prints that result as text;
+the window draws it. raylib is used only for drawing.
+
+For repeatable pictures, `soarta_gui --scenario urgent --step 10 --screenshot out.png`
+draws one moment, saves it and exits (`--time T` picks the end of time T
+instead). The pictures in `docs/screenshots/` were made this way.
+
+Text uses the Segoe UI and Consolas fonts that come with Windows. They are read
+from `C:\Windows\Fonts` and are not copied into this repository. Without them
+the window falls back to raylib's built-in font.
 
 Exit codes: `0` success, `1` usage, file or input error, `2` dependency cycle.
 
@@ -109,7 +161,7 @@ checks that they still compile.
 ## Project layout
 
 ```text
-CMakeLists.txt         build: targets soarta and soarta_tests
+CMakeLists.txt         build: targets soarta, soarta_tests and soarta_gui
 main.cpp               command-line entry point
 include/               one header per data structure and per component
   DynamicArray.h HashTable.h Graph.h Stack.h Queue.h Deque.h CircularLinkedList.h
@@ -117,9 +169,11 @@ include/               one header per data structure and per component
   LRUCache.h BinarySearchTree.h AVLTree.h RedBlackTree.h Heap.h Trie.h Sorting.h  (planned)
 src/                   Scenario.cpp GraphAlgorithms.cpp Dispatcher.cpp PlannedInterfaces.cpp
 tests/                 TestRunner.h (tiny test framework), test_main.cpp,
-                       test_structures.cpp, test_end_to_end.cpp
+                       test_structures.cpp, test_end_to_end.cpp, test_workflow.cpp
+gui/                   main.cpp (the demo window), Theme.h Theme.cpp (SOAR-style colours, fonts, widgets)
 scenarios/             basic.txt urgent.txt cycle.txt
-docs/                  checkpoint-evidence.md (build, test and run evidence)
+docs/                  checkpoint-evidence.md (build, test and run evidence),
+                       gui-summary.pdf, screenshots/ (pictures of the demo window)
 ```
 
 ## AI use disclosure
